@@ -14,6 +14,16 @@ Windows sürümü ayrı bir depoda: [gsb-wifi-otomatik](https://github.com/OmerY
 
 Bağlanınca ya da tekrar giriş yapınca masaüstüne bildirim gelir. İkinci kez başlatmak bir şey yapmaz, aynı anda yalnızca bir kopya çalışır.
 
+### "Maksimum cihaz sayısına ulaştınız" sayfası
+GSB aynı anda yalnızca bir cihaza izin verir. Giriş bu sayfaya düşerse script sayfadaki oturum tablosuna bakar:
+
+- **Oturum bu bilgisayarın eski oturumuysa** (aynı MAC adresi, ör. bağlantı koptu ama portal oturumu açık kaldı) sormadan kapatır ve yeniden giriş yapar.
+- **Oturum başka bir cihazdaysa** (ör. telefonun) bir pencere açıp sorar: *"O cihazın oturumunu kapatıp bu bilgisayara geçeyim mi?"*
+  - **Sonlandır ve geç**: diğer cihazın oturumunu kapatır ve bu bilgisayardan giriş yapar. Diğer cihazın interneti kesilir.
+  - **Hayır** ya da 2 dakika cevap verilmezse diğer cihaz bağlı kalır ve 10 dakika boyunca tekrar sorulmaz.
+
+Telefonlar her ağa rastgele bir MAC adresiyle bağlanır. Bu yüzden tabloda gördüğün `c2-…`, `da-…` gibi adresler genelde telefonundur.
+
 > Script başlayınca seni GSBWIFI'ye geçirir. Başka bir ağa (ör. telefon hotspot'u) bağlıysan oradan koparır.
 
 ## Gizlilik: hiçbir veri toplanmaz
@@ -26,7 +36,7 @@ Bağlanınca ya da tekrar giriş yapınca masaüstüne bildirim gelir. İkinci k
 - Telemetri, analitik ya da otomatik güncelleme **yok**. Kod düz Bash'tir, her satırını okuyabilirsin.
 
 ## Kurulum
-Gereksinimler: Ubuntu (ya da NetworkManager kullanan başka bir dağıtım), `nmcli`, `curl`, `notify-send`. Ubuntu'da hepsi hazır gelir.
+Gereksinimler: Ubuntu (ya da NetworkManager kullanan başka bir dağıtım), `nmcli`, `curl`, `notify-send`, `python3`, `zenity`. Ubuntu'da hepsi hazır gelir.
 
 ```bash
 git clone https://github.com/OmerYurekli05/gsb-wifi-otomatik-ubuntu.git
@@ -56,6 +66,7 @@ cat $XDG_RUNTIME_DIR/gsb-wifi.log
 
 - **"portal açılamadı ya da sertifikası geçersiz"**: Giriş sayfasına ulaşılamadı. Şifreli DNS (DoH) ya da DNS değiştiren bir araç kullanıyorsan kapatıp tekrar dene, çünkü `wifi.gsb.gov.tr` GSB ağının kendi DNS'inden çözülür.
 - **Sürekli "portal girişi deneniyor"**: TC ya da şifre yanlış olabilir. `./install.sh --kimlik-degistir` ile düzelt. Portal çok sayıda hatalı denemeyi engelleyebilir, bu yüzden scripti uzun süre yanlış şifreyle çalışır bırakma.
+- **"sonlandırılacak oturum bulunamadı"**: Portal sayfasının yapısı değişmiş olabilir. Sayfa `$XDG_RUNTIME_DIR/gsb-wifi-maxcihaz.html` dosyasına kaydedilir. İçinde TC ya da şifre yoktur, sadece oturum tablosu (başlangıç saati ve MAC adresleri) vardır.
 - Kontrol sıklığını değiştirmek için `gsb-wifi.sh` içindeki `INTERVAL=15` değerini düzenleyip `./install.sh`'i tekrar çalıştır.
 
 ## Lisans
