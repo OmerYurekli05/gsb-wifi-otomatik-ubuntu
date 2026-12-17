@@ -15,7 +15,7 @@ Yurt için Windows sürümü ayrı bir depoda: [gsb-wifi-otomatik](https://githu
    - Başka bir ağdaysan (ev, telefon hotspot'u) **hiçbir şeye dokunmaz.**
    - Hiçbir ağa bağlı değilsen etrafta görünen bilinen ağa bağlanır.
 2. **İnternet var mı?** Yoksa o ağın giriş sayfasına kullanıcı adını ve şifreni gönderip giriş yapar.
-3. **Okuldaysan oturumu canlı tutar.** Okulun portal sayfası açıkken 3 dakikada bir "hâlâ buradayım" isteği gönderir, sayfa kapanınca oturum düşebilir. Script bu isteği kendisi gönderir, böylece sayfayı açık tutman gerekmez.
+3. **Okuldaysan gerekirse oturumu canlı tutar.** Sophos portalı, açık sayfa üzerinden 3 dakikada bir "hâlâ buradayım" isteği isteyecek şekilde ayarlanabilir. Script bu isteği kendisi gönderir, böylece sayfayı açık tutman gerekmez. Portal bu özelliğin kapalı olduğunu söylerse (`live_off`, Çukurova'da şu an böyle) script istek göndermeyi bırakır.
 
 Bağlanınca ya da tekrar giriş yapınca masaüstüne bildirim gelir. Aynı anda yalnızca bir kopya çalışır.
 

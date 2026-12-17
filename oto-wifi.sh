@@ -165,6 +165,7 @@ handle_max_devices() {
 
 # ---------------------------------------------------------------- CU (okul, Sophos)
 CU_LAST_LIVE=0
+CU_LIVE_ON=1                                 # portal live_off derse kapatılır
 
 # Sophos/Cyberoam yanıtından bir etiketin değerini al (<x><![CDATA[...]]></x> ya da <x>...</x>)
 xml_tag() { sed -n "s/.*<$1>\(<!\[CDATA\[\)\{0,1\}\([^]<]*\).*/\2/p" | head -1; }
@@ -193,7 +194,8 @@ cu_login() {
     fi
 }
 
-# Oturumu canlı tut. Dönüş: 0 = tamam, 1 = portal yeniden giriş istiyor, 2 = bilinmiyor
+# Oturumu canlı tut. Dönüş: 0 = tamam, 1 = portal yeniden giriş istiyor,
+# 2 = bilinmiyor, 3 = portalda canlı tutma kapalı (live_off), gerek yok
 cu_live() {
     load_creds cu
     local user resp
@@ -206,9 +208,10 @@ cu_live() {
     } | curl -s --proto "$PROTO" --max-time 20 -K - "$CU_PORTAL/live") || return 2
     CU_LAST_LIVE=$(now)
     case "$(xml_tag ack <<<"${resp//$'\n'/}")" in
-        ack)                       return 0 ;;
-        nack|login_again|live_off) return 1 ;;
-        *)                         return 2 ;;
+        ack)              return 0 ;;
+        nack|login_again) return 1 ;;
+        live_off)         return 3 ;;
+        *)                return 2 ;;
     esac
 }
 
@@ -218,7 +221,7 @@ main() {
         local pids p
         pids=$(pgrep -f "bash .*oto-wifi\.sh run")
         if [[ -z "$pids" ]]; then echo "Çalışmıyordu."; exit 0; fi
-        for p in $pids; do pkill -P "$p"; kill "$p"; done   # alt süreçlerle birlikte
+        for p in $pids; do pkill -P "$p"; kill "$p" 2>/dev/null; done   # alt süreçlerle birlikte
         notify "Durduruldu"
         exit 0
     fi
@@ -263,9 +266,10 @@ main() {
         if online; then
             [[ $was_online == 0 ]] && notify "${TITLE[$p]}: İnternete bağlı ✓"
             was_online=1
-            if [[ "$p" == cu ]] && (( $(now) - CU_LAST_LIVE >= CU_LIVE_EVERY )); then
+            if [[ "$p" == cu ]] && (( CU_LIVE_ON )) && (( $(now) - CU_LAST_LIVE >= CU_LIVE_EVERY )); then
                 cu_live; rc=$?
                 if (( rc == 1 )); then log "CU: portal yeniden giriş istedi"; cu_login; fi
+                if (( rc == 3 )); then CU_LIVE_ON=0; log "CU: portalda canlı tutma kapalı, gerek yok"; fi
             fi
         else
             was_online=0
